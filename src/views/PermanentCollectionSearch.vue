@@ -28,7 +28,7 @@ function open(key, value) {
 
 // Legacy's Partners list led to its partner museums.
 function openPartners(value) {
-  if (value === 'BAR') router.push({ name: 'partners-results', query: { type: 'museum', lang: locale.value } })
+  if (value === 'partners') router.push({ name: 'partners-results', query: { type: 'museum', lang: locale.value } })
 }
 </script>
 
@@ -45,7 +45,7 @@ function openPartners(value) {
       <p>
         <select @change="openPartners($event.target.value)">
           <option value="">{{ t('baroqueart.pc.partners') }}</option>
-          <option value="BAR">{{ t('baroqueart.pc.partnersBar') }}</option>
+          <option value="partners">{{ t('baroqueart.pc.partnersBar') }}</option>
         </select>
       </p>
       <p>

@@ -277,7 +277,7 @@ export default {
       component: () => import('./views/ExhibitionsEntrance.vue'),
       meta: { ...meta('exhibitions', ['collections']), bare: true },
     },
-    // Each exhibition is a website of its own now (src/minisites.json): the
+    // Each exhibition is a website of its own now (the package's `url`): the
     // addresses this site gave its pages lead there.
     {
       path: '/exhibitions/:exhibitionId',

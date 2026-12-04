@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from '@museumwnf/viewer-core'
 import { StandalonePartnerPage } from '@museumwnf/viewer-layout/standalone'
 import { useData } from '../composables/data.js'
@@ -14,17 +14,12 @@ import { listsAbout, partnerItemsLink, partnerProfileView } from '../composables
 const props = defineProps({ id: { type: String, required: true } })
 
 const { locale } = useI18n()
-const { loadTranslations, partnerById, translations } = useData()
+const { partnerById } = useData()
 
 // Legacy's band offered the languages whose text has a description
-// (getAvailableLang's `description<>''`): every one the partner carries is
-// loaded to tell.
-watch(
-  () => partnerById.value.get(props.id)?.languages,
-  (codes) => (codes ?? []).forEach((code) => loadTranslations('partners', code)),
-  { immediate: true },
-)
-const described = (record, code) => Boolean(translations('partners', code)?.[record.id]?.description)
+// (getAvailableLang's `description<>''`): the package lists them
+// (`profile_languages`).
+const described = (record, code) => (record.profile_languages ?? []).includes(code)
 
 const list = (type) => ({ name: 'partners-results', query: { type, lang: locale.value } })
 const back = () => [

@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { I18nTextInline, useI18n, useSiteConfig } from '@museumwnf/viewer-core'
 import { SocialLinks, chromeSource } from '@museumwnf/viewer-layout'
-import { exhibitionsTree, minisiteHref } from '../composables/exhibitions.js'
+import { exhibitionHref, exhibitionsTree } from '../composables/exhibitions.js'
 import { useData } from '../composables/data.js'
 
 // Legacy's Virtual Exhibitions landing page (exhibitions/BAR/index.php), a
@@ -37,21 +37,16 @@ const language = computed({
   set: (code) => { locale.value = code },
 })
 
-// The exhibition's legacy number names its picture (images/item_<n>.jpg).
-const legacyNumber = (exhibition) => /^mwnf3:exhibitions:(\d+)$/.exec(exhibition.backward_compatibility ?? '')?.[1]
-
+// An exhibition's picture is named after its id (exhibitions/<id>.jpg).
 const exhibitions = computed(() => {
   const root = exhibitionsTree.root.value
   if (!root) return []
-  return exhibitionsTree.children(root.id).map((exhibition) => {
-    const number = legacyNumber(exhibition)
-    return {
-      id: exhibition.id,
-      title: mdStrip(tr('collections', exhibition.id).title ?? exhibition.internal_name),
-      href: minisiteHref(exhibition.id, locale.value) ?? undefined,
-      picture: number ? frame(`item_${number}.jpg`) : null,
-    }
-  })
+  return exhibitionsTree.children(root.id).map((exhibition) => ({
+    id: exhibition.id,
+    title: mdStrip(tr('collections', exhibition.id).title ?? exhibition.internal_name),
+    href: exhibitionHref(exhibition.id, locale.value) ?? undefined,
+    picture: frame(`${exhibition.id}.jpg`) ?? null,
+  }))
 })
 const columns = computed(() => [exhibitions.value.slice(0, 10), exhibitions.value.slice(10)].filter((column) => column.length))
 
