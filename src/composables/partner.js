@@ -1,6 +1,6 @@
 import { CATALOGUE_PAGE_SIZE, partnerView, removeEndingPoint } from '@museumwnf/viewer-core'
 import { useData } from './data.js'
-import { galleryTile, legacyOrder } from './catalogue.js'
+import { galleryTile, rankOrder } from './catalogue.js'
 
 // The partner pages: the partner lists on `/partners/results` (legacy's
 // pm_partner_list.php, PartnersResults.vue), the profile on `/partner/:id`
@@ -102,15 +102,16 @@ export function partnerProfileView(partner, text) {
 // Legacy listed no About tab for its "Further Associated" entries.
 export const listsAbout = (partner) => !furtherAssociated(partner)
 
-// That page's records: a museum's objects, an institution's monuments, in
-// the Permanent Collection's order and tile, twenty a page.
-export function partnerItemsSpec(partnerId, type) {
-  const kind = type === 'institution' ? 'monument' : 'object'
+// That page's records: a museum's objects, an institution's monuments, as
+// the package lists them (`item_ids`, in the Permanent Collection's order),
+// in its tile, twenty a page.
+export function partnerItemsSpec(partner) {
+  const ids = new Set(partner?.item_ids ?? [])
   return {
     entity: 'items',
     keys: [],
-    scope: (item) => item.partner_id === partnerId && item.type === kind,
-    sort: legacyOrder,
+    scope: (item) => ids.has(item.id),
+    sort: rankOrder,
     pageSize: CATALOGUE_PAGE_SIZE,
     record: galleryTile,
     summary: () => [],

@@ -5,7 +5,6 @@ import { catalogues as sharedTexts } from '@museumwnf/viewer-i18n/standalone'
 import manifest from '../node_modules/@museumwnf/baroqueart-data/manifest.json'
 import config from '../src/dataset.config.js'
 import { useData } from '../src/composables/data.js'
-import minisites from '../src/minisites.json'
 
 // The same two layers main.js assembles, in the same order: the shared bundle
 // first, this website's own files last, one per language (the sheet's words
@@ -82,7 +81,7 @@ describe('website smoke test', () => {
   // pc_hide_sdesc).
   it("folds the short description behind legacy's words", async () => {
     const [items] = await loadEntities(['items'])
-    const object = items.find((i) => i.backward_compatibility === 'mwnf3:objects:BAR:cz:Mus11:3')
+    const object = items.find((i) => i.id === '183b5543-14a1-5a82-b3dd-50b7597cdf96') // CZ 04
     const { app, host } = await mount(`#/item/${encodeURIComponent(object.id)}?lang=en`)
     await vi.waitFor(() => expect(host.querySelector('.mwnf-sheet__toggle')).not.toBeNull(), { timeout: 20000 })
     const toggle = host.querySelector('.mwnf-sheet__toggle')
@@ -247,14 +246,14 @@ describe('website smoke test', () => {
 
   // Each exhibition is a website of its own (a mini-site, inventory-app#2390):
   // this site lists the exhibitions and links each to its own address
-  // (src/minisites.json), and an item sheet links the exhibition pages that
+  // (the package's `url`), and an item sheet links the exhibition pages that
   // place the item, on the mini-site.
   it('lists the exhibitions, each leading to its own website', async () => {
     const [collections] = await loadEntities(['collections'])
     const root = collections.find((c) => c.purpose === 'exhibitions-root')
     expect(root).toBeTruthy()
     const exhibitions = collections.filter((c) => c.parent_id === root.id)
-    for (const exhibition of exhibitions) expect(minisites[exhibition.id], exhibition.internal_name).toMatch(/^https:\/\//)
+    for (const exhibition of exhibitions) expect(exhibition.url, exhibition.internal_name).toMatch(/^https:\/\/.*\/#\/$/)
 
     // Legacy's landing page (exhibitions/BAR/index.php), in its own frame:
     // its title, and the exhibitions in columns of ten.
@@ -266,7 +265,7 @@ describe('website smoke test', () => {
     expect(columns).toEqual([exhibitions.slice(0, 10).length, exhibitions.slice(10).length].filter(Boolean))
     const hrefs = Array.from(host.querySelectorAll('.exh-menu a')).map((a) => a.getAttribute('href'))
     expect(hrefs).toHaveLength(exhibitions.length)
-    for (const href of hrefs) expect(Object.values(minisites).some((base) => href.startsWith(base))).toBe(true)
+    for (const href of hrefs) expect(exhibitions.some((exhibition) => href.startsWith(exhibition.url))).toBe(true)
     // The frame is the page's: the site's shell draws no header around it.
     expect(host.querySelector('.mwnf-heading')).toBeNull()
     app.unmount()
@@ -345,7 +344,7 @@ describe('website smoke test', () => {
   // Permanent Collection's tiles, "Partner Profile" beside them.
   it("renders a partner's objects as legacy drew them", async () => {
     const [partners, items] = await loadEntities(['partners', 'items'])
-    const partner = partners.find((p) => p.backward_compatibility === 'mwnf3:museums:Mus11:cz')
+    const partner = partners.find((p) => p.id === 'f446146a-791c-5ab5-a762-4bd0263541be') // Moravian Gallery
     const held = items.filter((i) => i.partner_id === partner.id && i.type === 'object')
     const { app, host } = await mount(`#/partner/${partner.id}/items?lang=en`)
     await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-results__tile')).not.toBeNull(), { timeout: 20000 })

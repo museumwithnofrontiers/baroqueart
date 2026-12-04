@@ -19,7 +19,7 @@ const { t, locale } = useI18n()
 const { countryLabel, partnerById, tr } = useData()
 
 const partner = computed(() => partnerById.value.get(props.id) ?? null)
-const spec = computed(() => partnerItemsSpec(props.id, partner.value?.type))
+const spec = computed(() => partnerItemsSpec(partner.value))
 const text = computed(() => tr('partners', props.id))
 // "Brno, Czech Republic": the city, then the country.
 const place = computed(() =>

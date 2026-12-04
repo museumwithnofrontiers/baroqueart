@@ -121,24 +121,11 @@ export function dateWindow(filters) {
 // never an id. Shared with the Timeline gallery (composables/timeline.js).
 export const itemRecord = (item) => itemRow(item, ['country', 'dates', 'holder'])
 
-// Legacy's order: `ORDER BY start_date * 1, project, country, partner code,
-// number`, a record with no start first (MySQL's NULL), the four keys read
-// from the record's legacy key (mwnf3:objects:BAR:cz:Mus11_E:1; the partner
-// code without its first two letters, as legacy's SUBSTRING(museum_id, 3)).
-const legacyKey = (item) => {
-  const [, , project = '', country = '', partner = '', number = '0'] = (item.backward_compatibility ?? '').split(':')
-  return { project, country, partner: partner.slice(2), number: Number(number) || 0 }
-}
-const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
-export function legacyOrder(list) {
-  const start = (item) => (Number.isFinite(item.start_date) ? item.start_date : -Infinity)
-  return [...list].sort((a, b) => {
-    const ka = legacyKey(a)
-    const kb = legacyKey(b)
-    return (start(a) - start(b) || 0)
-      || byText(ka.project, kb.project) || byText(ka.country, kb.country)
-      || byText(ka.partner, kb.partner) || ka.number - kb.number
-  })
+// The Permanent Collection's order, as the package ranks it (`sort_rank`:
+// the start date, a record with none first, then the MWNF reference).
+const rank = (item) => (Number.isFinite(item.sort_rank) ? item.sort_rank : Infinity)
+export function rankOrder(list) {
+  return [...list].sort((a, b) => rank(a) - rank(b))
 }
 
 // Legacy's tile (pclist_all.php): the name; the date, cut at 150 characters,
@@ -181,7 +168,7 @@ export const permanentCollectionResultsSpec = {
     const window = dateWindow(filters)
     return window ? dateRange(list, { ...window, mode: CATALOGUE_DATE_MODE }) : list
   },
-  sort: legacyOrder,
+  sort: rankOrder,
   pageSize: CATALOGUE_PAGE_SIZE,
   record: resultTile,
   // The count is in the heading, as legacy's "[N Objects, M Monuments]".

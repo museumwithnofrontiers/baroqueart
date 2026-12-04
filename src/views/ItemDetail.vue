@@ -5,7 +5,7 @@ import { OnDisplayIn, PartnerPanel, RelatedMedia, SpecialFeatures } from '@museu
 import { StandaloneItemSheet } from '@museumwnf/viewer-layout/standalone'
 import { useData } from '../composables/data.js'
 import ContactDetails from './ContactDetails.vue'
-import { exhibitionLinksForItem, minisiteHref } from '../composables/exhibitions.js'
+import { exhibitionLinksForItem, inLanguage } from '../composables/exhibitions.js'
 import { partnerViewOf } from '../composables/partner.js'
 import { itemSheetSpec } from '../composables/sheet.js'
 import { hasEvents } from '../composables/timeline.js'
@@ -68,10 +68,11 @@ const related = {
 // text, then the partner it refers to as `PartnerPanel`'s summary — "About
 // {name}, {city}, {country}", linked to the partner's page. Legacy showed
 // no such link for an associated museum (`associated_museums`, the
-// package's `level: 'associated_partner'`), and neither does this page.
+// package's `level: 'associated_partner'`), and neither does this page: the
+// package names the partner to link (`holder_partner_id`), null for those.
 function holderPartner(record, language) {
-  const partner = partnerById.value.get(record.partner_id)
-  if (!partner || partner.level === 'associated_partner') return null
+  const partner = partnerById.value.get(record.holder_partner_id)
+  if (!partner) return null
   return partnerViewOf(partner, tr('partners', partner.id, language))
 }
 
@@ -81,9 +82,9 @@ function holderPartner(record, language) {
 // legacy read it: "Exhibition | *Theme*".
 const onDisplayInGroups = (record) => [{
   heading: 'baroqueart.item.relExhibition',
-  links: exhibitionLinksForItem(record.id).map((l) => ({
+  links: exhibitionLinksForItem(record).map((l) => ({
     label: `${mdInline(l.label)} | <i>${mdInline(l.theme)}</i>`,
-    href: minisiteHref(l.exhibitionId, locale.value, l.at) ?? undefined,
+    href: inLanguage(l.url, locale.value) ?? undefined,
   })),
 }]
 

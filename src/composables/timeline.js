@@ -1,6 +1,6 @@
 import { CATALOGUE_PAGE_SIZE } from '@museumwnf/viewer-core'
 import { useData } from './data.js'
-import { QUARTER_CENTURIES, galleryTile, legacyOrder } from './catalogue.js'
+import { QUARTER_CENTURIES, galleryTile, rankOrder } from './catalogue.js'
 
 // The Timeline, as legacy's hcr_home.php, hcr_result.php and hcr_gallery.php
 // read it, drawn by viewer-layout's standalone family (TimelineEntrance.vue,
@@ -125,7 +125,7 @@ export function galleryItems(search) {
 }
 
 const galleryOrder = (list) =>
-  legacyOrder(list).sort((a, b) => (a.start_date - b.start_date) || (a.end_date - b.end_date))
+  rankOrder(list).sort((a, b) => (a.start_date - b.start_date) || (a.end_date - b.end_date))
 
 export function gallerySpec(search) {
   return {
