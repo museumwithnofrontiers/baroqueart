@@ -7,6 +7,7 @@ const globals = {
   console: 'readonly',
   process: 'readonly',
   URL: 'readonly',
+  Event: 'readonly',
 }
 
 export default [

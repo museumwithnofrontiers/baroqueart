@@ -8,7 +8,6 @@ import ContactDetails from './ContactDetails.vue'
 import { exhibitionLinksForItem, inLanguage } from '../composables/exhibitions.js'
 import { partnerViewOf } from '../composables/partner.js'
 import { itemSheetSpec } from '../composables/sheet.js'
-import { hasEvents } from '../composables/timeline.js'
 
 // The item sheet: legacy database_item.php in its three columns, the
 // standalone family's `StandaloneItemSheet` over the spec in
@@ -41,13 +40,9 @@ const back = [
 
 // Related Content's own parts: the related records by type, and Download:
 // the browser's print ("As PDF") and legacy's export.php ("As Word"), the
-// sheet's texts as a .doc named after the record's legacy key and language
-// (object;BAR;hu;Mus11;22;en → object_BAR_hu_Mus11_22_en.doc).
-const wordFile = (record, language) => {
-  const [, table, ...key] = String(record?.backward_compatibility ?? '').split(':')
-  const type = { objects: 'object', monuments: 'monument' }[table] ?? 'item'
-  return `${[type, ...key, language].join('_')}.doc`
-}
+// sheet's texts as a .doc named as the package says (`export_filename`)
+// and the language: object_<id>_en.doc.
+const wordFile = (record, language) => `${record?.export_filename ?? 'sheet'}_${language}.doc`
 
 const related = {
   heading: 'baroqueart.item.relatedContent',
@@ -142,7 +137,7 @@ const hasContact = (contact) => Boolean(contact?.address || contact?.phone || co
     </template>
 
     <template #sidebar="{ record, language, dir }">
-      <p v-if="hasEvents(record.country_id)" class="baroqueart-timeline-link">
+      <p v-if="record.has_timeline" class="baroqueart-timeline-link">
         <a :href="timelineHref(record)" :title="$t('baroqueart.item.timelineTooltip')" @click.prevent="openTimeline(record)">{{ $t('baroqueart.item.timeline') }}</a>
       </p>
       <RelatedMedia :media="record.media ?? []" :language="language" heading="baroqueart.item.relatedVideos" :dir="dir" />

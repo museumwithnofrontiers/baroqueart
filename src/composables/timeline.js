@@ -1,6 +1,6 @@
-import { CATALOGUE_PAGE_SIZE } from '@museumwnf/viewer-core'
+import { CATALOGUE_PAGE_SIZE, useDataPackage } from '@museumwnf/viewer-core'
 import { useData } from './data.js'
-import { QUARTER_CENTURIES, galleryTile, rankOrder } from './catalogue.js'
+import { PERIOD, QUARTER_CENTURIES, galleryTile, rankOrder } from './catalogue.js'
 
 // The Timeline, as legacy's hcr_home.php, hcr_result.php and hcr_gallery.php
 // read it, drawn by viewer-layout's standalone family (TimelineEntrance.vue,
@@ -18,9 +18,12 @@ import { QUARTER_CENTURIES, galleryTile, rankOrder } from './catalogue.js'
 
 const { countryLabel, items, md, timelineEvents, tr } = useData()
 
-/** Legacy's period when a date was left on its first entry. */
-const DEFAULT_START = 1500
-const DEFAULT_END = 1800
+/** The period when a date was left on its first entry: the package's. */
+const DEFAULT_START = PERIOD.start
+const DEFAULT_END = PERIOD.end
+
+/** The countries the timeline lists, and each one's event years (`manifest.site.timeline`). */
+const TIMELINE = useDataPackage().manifest.site.timeline
 
 /** Fifteen events a page, as hcr_result.php showed them. */
 export const EVENTS_PAGE_SIZE = 15
@@ -76,19 +79,18 @@ export function eventRow(event, t) {
   }
 }
 
-// The countries, by name. The entrance lists those with events and Discover
-// Baroque Art objects, as legacy's query did; the results page every
-// country with events.
+// The countries, by name in the page's language: the entrance lists those
+// with events and objects, the results page every country with events, as
+// the package lists them.
 const byName = (list) => [...list].sort((a, b) => a.label.localeCompare(b.label))
-const eventCountries = () => new Set((timelineEvents.value ?? []).map((event) => event.country_id).filter(Boolean))
+const options = (ids) => byName(ids.map((id) => ({ value: id, label: countryLabel(id) })))
 
 export function entranceCountries() {
-  const withObjects = new Set((items.value ?? []).filter((item) => item.type === 'object').map((item) => item.country_id))
-  return byName([...eventCountries()].filter((id) => withObjects.has(id)).map((id) => ({ value: id, label: countryLabel(id) })))
+  return options(TIMELINE.countries_with_objects)
 }
 
 export function resultCountries() {
-  return byName([...eventCountries()].map((id) => ({ value: id, label: countryLabel(id) })))
+  return options(TIMELINE.countries)
 }
 
 /** The start and end lists: legacy's quarter centuries, 1500 to 1800, the same on both. */
@@ -141,11 +143,7 @@ export function gallerySpec(search) {
 }
 
 // ── hcr.php: the item's timeline window ─────────────────────────────────────
-
-/** Whether the sheet offers the window: legacy's, when the item's country has events. */
-export function hasEvents(country) {
-  return Boolean(country) && (timelineEvents.value ?? []).some((event) => event.country_id === country)
-}
+// The sheet offers it when the package says so (`has_timeline`).
 
 // The window's search: the country and century it was changed to, else the
 // item's own country and dates; a chosen century runs a hundred years.
@@ -159,11 +157,7 @@ export function itemTimelineSearch(item, query) {
 // the period, the period itself, then on from the period's end to its last
 // event, each "1400 - 1500 A.D.", as legacy listed them.
 export function rangeOptions(search, t) {
-  const years = (timelineEvents.value ?? [])
-    .filter((event) => event.country_id === search.country)
-    .map((event) => Number(event.year_from) || 0)
-  const min = years.length ? Math.min(...years) : 0
-  const max = years.length ? Math.max(...years) : 0
+  const [min, max] = TIMELINE.years[search.country] ?? [0, 0]
   const option = (value, from, to) => ({ value, label: yearLabel(t, `${from} - ${to}`) })
   const list = []
   let year = Math.floor(min / 100) * 100

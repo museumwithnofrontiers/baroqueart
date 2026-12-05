@@ -1,4 +1,4 @@
-import { CATALOGUE_DATE_MODE, CATALOGUE_PAGE_SIZE, dateRange, removeEndingPoint, searchFields } from '@museumwnf/viewer-core'
+import { CATALOGUE_DATE_MODE, CATALOGUE_PAGE_SIZE, dateRange, removeEndingPoint, searchFields, useDataPackage } from '@museumwnf/viewer-core'
 import { useData } from './data.js'
 
 // The catalogue spec: what this website's lists filter and search on. The
@@ -10,7 +10,7 @@ import { useData } from './data.js'
 // `CatalogueResultsView`. Two entrances and two results pages read this one
 // declaration.
 
-const { countries, countryLabel, itemRoute, itemRow, partnerLabel, partners, tr, translations } = useData()
+const { countries, countryLabel, itemRoute, itemRow, partnerLabel, partners, translations } = useData()
 
 // The fields of database.php, each searching what database_results.php
 // searched (decision D3), in the package's fields: Keywords every column of
@@ -84,20 +84,24 @@ export const FACETS = {
     label: partnerLabel,
     include: (id) => (partners.value ?? []).some((p) => p.id === id),
   },
-  // Legacy's Province list (pclist_all.php): each record's own province, as
-  // its English row wrote it.
+  // Legacy's Province list (pclist_all.php): the package's value for each
+  // record (`facet_province`).
   province: {
-    values: (item) => [tr('items', item.id, 'en').province ?? ''].filter(Boolean),
+    values: (item) => [item.facet_province ?? ''].filter(Boolean),
     label: (value) => value,
   },
 }
 
 // ── Legacy's dates ──────────────────────────────────────────────────────────
 //
-// The results page's Start and End Date lists: every quarter century from
-// 1500 to 1800, as legacy's pclist_all.php offered them. Legacy filtered only
-// when both were picked; one alone takes the list's other end.
-export const QUARTER_CENTURIES = Array.from({ length: 13 }, (_, i) => 1500 + 25 * i)
+// The results page's Start and End Date lists: the package's period and its
+// steps (`manifest.site.period`). Legacy filtered only when both were
+// picked; one alone takes the list's other end.
+export const PERIOD = useDataPackage().manifest.site.period
+export const QUARTER_CENTURIES = Array.from(
+  { length: Math.floor((PERIOD.end - PERIOD.start) / PERIOD.step) + 1 },
+  (_, i) => PERIOD.start + PERIOD.step * i,
+)
 
 export function dateWindow(filters) {
   if (!filters.begin && !filters.end) return null
@@ -137,7 +141,6 @@ export function resultTile(item, { tr, renderInline }) {
   let date = String(text.dates ?? '').replace(/[\r\n]/g, '')
   if (date.length > 150) date = `${date.slice(0, 150)}. . .`
   const dates = [date, plain(text.dynasty)].filter(Boolean).join(', ')
-  const location = [plain(text.location), plain(text.province), countryLabel(item.country_id)].filter(Boolean).join(', ')
   return {
     id: item.id,
     to: itemRoute(item),
@@ -145,7 +148,7 @@ export function resultTile(item, { tr, renderInline }) {
     name: renderInline(plain(text.name ?? item.internal_name)),
     lines: [dates ? renderInline(dates) : '', text.artist ? renderInline(plain(text.artist)) : ''].filter(Boolean),
     holder: text.holder ? renderInline(plain(text.holder)) : '',
-    location: renderInline(location),
+    location: renderInline(text.place_line ?? ''),
   }
 }
 

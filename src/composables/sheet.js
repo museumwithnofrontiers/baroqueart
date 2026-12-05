@@ -1,4 +1,4 @@
-import { artistLine, removeEndingPoint, renderPlain, useDataPackage } from '@museumwnf/viewer-core'
+import { removeEndingPoint, renderPlain } from '@museumwnf/viewer-core'
 
 // The item sheet, as a spec: what viewer-layout's `RecordView` renders on
 // `/item/:id`, inside the standalone family's sheet (ItemDetail.vue). The
@@ -15,15 +15,9 @@ import { artistLine, removeEndingPoint, renderPlain, useDataPackage } from '@mus
 // modules/database_item.php); the others it printed as written.
 const plain = (key) => (c) => removeEndingPoint(String(c.text[key] ?? ''))
 
-// Legacy's Location line: the location and the province without their ending
-// period, then the country's name in the sheet's language ("Governor's
-// Palace, Brno, Moravia, Czech Republic").
-const locationWithCountry = (c) =>
-  [c.text.location, c.text.province]
-    .map((part) => removeEndingPoint(part ?? ''))
-    .concat(c.translations('countries')[c.record.country_id]?.name ?? '')
-    .filter(Boolean)
-    .join(', ')
+// Legacy's Location line, as the package composes it (`place_line`:
+// "Governor's Palace, Brno, Moravia, Czech Republic").
+const locationWithCountry = (c) => c.text.place_line ?? ''
 
 const monumentFacts = [
   { key: 'name', label: 'baroqueart.sheet.nameOfMonument', value: plain('name') },
@@ -35,7 +29,7 @@ const monumentFacts = [
   { key: 'architects', label: 'baroqueart.sheet.architects', value: 'architects' },
   { key: 'dynasty', label: 'baroqueart.sheet.periodDynasty', value: plain('dynasty') },
   { key: 'type', label: 'baroqueart.sheet.monumentType', value: 'type' },
-  { key: 'patrons', label: 'baroqueart.sheet.patrons', value: (c) => c.text.patrons ?? c.text.initial_owner },
+  { key: 'patrons', label: 'baroqueart.sheet.patrons', value: 'patrons_shown' },
 ]
 
 const objectFacts = [
@@ -48,9 +42,9 @@ const objectFacts = [
   { key: 'originalOwner', label: 'baroqueart.sheet.originalOwner', value: plain('initial_owner') },
   { key: 'currentOwner', label: 'baroqueart.sheet.currentOwner', value: plain('owner') },
   { key: 'date', label: 'baroqueart.sheet.dateOfObject', value: plain('dates') },
-  // The page's language's own artist line, then the artist's life data in
-  // brackets, as legacy printed it; nothing when that language has no line.
-  { key: 'artists', label: 'baroqueart.sheet.artists', value: (c) => artistLine(c.text.artist, c.text) },
+  // The page's language's own artist line, as the package composes it
+  // (`artist_line`); nothing when that language has no line.
+  { key: 'artists', label: 'baroqueart.sheet.artists', value: 'artist_line' },
   { key: 'scribe', label: 'baroqueart.sheet.scribe', value: 'scriber' },
   { key: 'inventoryNumber', label: 'baroqueart.sheet.inventoryNumber', value: (c) => removeEndingPoint(String(c.record.owner_reference ?? '')) },
   // Legacy's Material(s) / Technique(s) line is the record's own materials
@@ -88,10 +82,7 @@ const objectSections = [
   {
     key: 'catalogue',
     label: 'baroqueart.sheet.catalogue',
-    value: (c) => {
-      const link = removeEndingPoint(String(c.text.catalogue_holding_link ?? ''))
-      return link ? `[${link}](${link})` : ''
-    },
+    value: (c) => (c.text.catalogue_url ? `[${c.text.catalogue_url}](${c.text.catalogue_url})` : ''),
   },
   { key: 'bibliography', label: 'baroqueart.sheet.bibliography', value: 'bibliography' },
   copyright,
@@ -108,18 +99,17 @@ const credits = [
 
 const isMonument = (ctx) => ctx.record?.type === 'monument'
 
-// Legacy's citation (modules/database_item.php): the writers' names as their
-// English record spells them, the name without its ending period in quotes,
+// Legacy's citation (modules/database_item.php): the writers' names as the
+// package gives them (`citation_writers`, the English text's), the name without its ending period in quotes,
 // legacy's phrase for the project in the record's language, the year, then
 // the page's address in italics on a line of its own.
 const escapeHtml = (value) =>
   String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 export function legacyCitation(c, { permalink, year }) {
-  const english = useDataPackage().tr('items', c.record.id, 'en')
-  const writers = removeEndingPoint(renderPlain(String(english.author ?? ''))).trim()
+  const writers = removeEndingPoint(renderPlain(String(c.record.citation_writers ?? ''))).trim()
   const name = removeEndingPoint(renderPlain(String(c.text.name ?? c.record.internal_name ?? ''))).trim()
   const phrase = escapeHtml(c.tIn('baroqueart.sheet.citationIn'))
-  const sentence = `${[escapeHtml(writers), `"${escapeHtml(name)}"`].filter(Boolean).join(' ')} ${phrase} ${year}.`
+  const sentence = `${[escapeHtml(writers), `"${escapeHtml(name)}"`].filter(Boolean).join(' ')} ${phrase}\u00a0${year}.`
   return permalink ? `${sentence} <br><i>${escapeHtml(permalink)}</i>` : sentence
 }
 
