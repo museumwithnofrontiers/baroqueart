@@ -17,7 +17,7 @@ import {
 
 const route = useRoute()
 const router = useRouter()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const search = computed(() => timelineSearch(route.query))
 const events = computed(() => findEvents(search.value))
@@ -78,7 +78,7 @@ const download = computed(() => ({
   word: t('baroqueart.tl.word'),
   title: 'MWNF - Discover Baroque Art',
   line: wordLine(search.value, t),
-  file: wordFile(search.value),
+  file: wordFile(search.value, locale.value),
 }))
 const back = computed(() => [
   { label: t('baroqueart.tl.back'), history: true },

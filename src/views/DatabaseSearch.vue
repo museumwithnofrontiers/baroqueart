@@ -44,10 +44,12 @@ const FIELDS = computed(() => [
   { value: 'other', label: t('baroqueart.dbField.other') },
 ])
 
-// The search languages: the site's languages (`manifest.site.languages`)
-// its records are written in, each named by legacy's `langnames` in English
+// The search languages: the languages the site's records are written in
+// (`manifest.site.record_languages`; an older package: `site.languages`),
+// each named by legacy's `langnames` in English
 // (baroqueart.dbLang.<code>, each spelled out for the texts check).
-const SITE_LANGUAGES = new Set((useDataPackage().manifest.site?.languages ?? []).map((language) => language.code))
+const site = useDataPackage().manifest.site ?? {}
+const SITE_LANGUAGES = new Set((site.record_languages ?? site.languages ?? []).map((language) => language.code))
 const LANGUAGE_NAMES = computed(() => ({
   cs: t('baroqueart.dbLang.cs'),
   de: t('baroqueart.dbLang.de'),

@@ -1,7 +1,6 @@
 import { languageLabels, mwnfLinks, offeredLanguages, useDataPackage } from '@museumwnf/viewer-core'
 import { mwnfSocialLinks } from '@museumwnf/viewer-layout'
 import { StandaloneShell } from '@museumwnf/viewer-layout/standalone'
-import homeItems from './home-items.json'
 
 // The chrome is legacy's own pictures, kept in this repository under
 // theme/assets/ (decision D7; theme/assets/SOURCES.md names where each one
@@ -82,14 +81,15 @@ export default {
       columns: [{ width: 12, text: 'baroqueart.home.cooperation' }],
     },
     // The home page's two columns (dbaTemplates/leftLink.php, randomText.php):
-    // the one side link, and the item of the day from legacy's own list
-    // (data/home_items_img_dba_new.txt).
+    // the one side link, and the item of the day.
     home: {
       links: [
         { label: 'baroqueart.home.credits', href: mwnfLinks.credits },
       ],
       highlight: {
-        list: homeItems,
+        // Any of the package's records with a picture of its own, the same all
+        // day: the inventory names no featured records.
+        list: 'random',
         heading: 'baroqueart.home.highlight',
         alsoKnownAs: 'baroqueart.home.alsoKnownAs',
         action: 'baroqueart.home.viewDescription',

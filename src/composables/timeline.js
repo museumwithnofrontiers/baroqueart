@@ -107,12 +107,12 @@ export function searchLine(search, t) {
 }
 
 // export_hcr_content.php: its line ("TIMELINE | 1600 to 1700 | ITALY") and
-// its file's name.
+// its file's name, in the page's language ($lang).
 export function wordLine(search, t) {
   const country = search.country ? countryLabel(search.country) : t('baroqueart.tl.allCountries')
   return `${t('baroqueart.tl.title').toUpperCase()} | ${search.start} to ${search.end} | ${country.toUpperCase()}`
 }
-export const wordFile = (search) => `DBA_${search.country}-${search.start}-${search.end}-en.doc`
+export const wordFile = (search, language = 'en') => `DBA_${search.country}-${search.start}-${search.end}-${language}.doc`
 
 // hcr_gallery.php: the objects and monuments dated inside the period, in
 // the country when one is chosen, in legacy's order (the start, then the
