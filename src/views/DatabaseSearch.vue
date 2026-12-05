@@ -46,10 +46,19 @@ const FIELDS = computed(() => [
 
 // The search languages: the site's languages (`manifest.site.languages`)
 // its records are written in, each named by legacy's `langnames` in English
-// (baroqueart.dbLang.<code>).
+// (baroqueart.dbLang.<code>, each spelled out for the texts check).
 const SITE_LANGUAGES = new Set((useDataPackage().manifest.site?.languages ?? []).map((language) => language.code))
+const LANGUAGE_NAMES = computed(() => ({
+  cs: t('baroqueart.dbLang.cs'),
+  de: t('baroqueart.dbLang.de'),
+  en: t('baroqueart.dbLang.en'),
+  it: t('baroqueart.dbLang.it'),
+  pt: t('baroqueart.dbLang.pt'),
+}))
 const searchLanguages = computed(() =>
-  languages.value.filter((code) => SITE_LANGUAGES.has(code)).map((code) => ({ code, name: t(`baroqueart.dbLang.${code}`) })),
+  languages.value
+    .filter((code) => SITE_LANGUAGES.has(code) && code in LANGUAGE_NAMES.value)
+    .map((code) => ({ code, name: LANGUAGE_NAMES.value[code] })),
 )
 
 const { from: FROM_YEARS, to: TO_YEARS } = centuryPresets()
