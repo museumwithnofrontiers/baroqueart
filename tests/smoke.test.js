@@ -427,7 +427,7 @@ describe('website smoke test', () => {
   ])('finds as many records as legacy for %s in %s', async (word, field, count) => {
     const { app, host } = await mount(`#/database/results?q=${encodeURIComponent(word)}&field=${field}&lang=en`)
     await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-list__cell')).not.toBeNull(), { timeout: 40000 })
-    expect(host.querySelector('.mwnf-standalone-pcr__heading').textContent).toBe(`Results of your search | ${count} records`)
+    expect(host.querySelector('.mwnf-standalone-pcr__heading').textContent).toBe(`Results of your search | ${count}\u00a0records`)
     app.unmount()
   }, 60000)
 
@@ -440,7 +440,7 @@ describe('website smoke test', () => {
     expect([...host.querySelectorAll('.mwnf-standalone-refine__label')].map((l) => l.textContent)).toEqual(['Refine your search:', 'in'])
     expect([...host.querySelectorAll('.mwnf-standalone-refine option')].map((o) => o.textContent)).not.toContain('Other')
     expect([...host.querySelectorAll('.mwnf-standalone-item__back-link')].map((a) => a.textContent)).toEqual(['Back', 'Database start page'])
-    expect(host.querySelector('.mwnf-standalone-pcr__heading').textContent).toMatch(/^Results of your search \| \d+ records$/)
+    expect(host.querySelector('.mwnf-standalone-pcr__heading').textContent).toMatch(/^Results of your search \| \d+\u00a0records$/)
     const cells = host.querySelectorAll('.mwnf-standalone-list__cell')
     expect(cells.length).toBeLessThanOrEqual(12)
     const first = cells[0].querySelector('.mwnf-standalone-list__name').textContent
@@ -452,7 +452,7 @@ describe('website smoke test', () => {
     const { app, host } = await mount('#/database/results?q=zzqqxx&field=keyword&lang=en')
     await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-list__empty')).not.toBeNull(), { timeout: 20000 })
     expect(host.querySelector('.mwnf-standalone-list__empty').textContent).toBe('No result.\nPlease try a search with other criteria.')
-    expect(host.querySelector('.mwnf-standalone-pcr__heading').textContent).toBe('Results of your search | 0 records')
+    expect(host.querySelector('.mwnf-standalone-pcr__heading').textContent).toBe('Results of your search | 0\u00a0records')
     app.unmount()
   }, 30000)
 

@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { SEARCH_LANGUAGE_KEY, centuryPresets, useI18n, useSearchLanguage } from '@museumwnf/viewer-core'
+import { SEARCH_LANGUAGE_KEY, centuryPresets, useDataPackage, useI18n, useSearchLanguage } from '@museumwnf/viewer-core'
 import { StandaloneDatabaseForm } from '@museumwnf/viewer-layout/standalone'
 
 // The Database entrance as legacy's database.php, the standalone family's
@@ -44,8 +44,10 @@ const FIELDS = computed(() => [
   { value: 'other', label: t('baroqueart.dbField.other') },
 ])
 
-// Legacy's search languages: those its records are written in, named by
-// legacy's `langnames` in English, those the package carries.
+// The search languages: the site's languages (`manifest.site.languages`)
+// its records are written in, each named by legacy's `langnames` in English
+// (baroqueart.dbLang.<code>, each spelled out for the texts check).
+const SITE_LANGUAGES = new Set((useDataPackage().manifest.site?.languages ?? []).map((language) => language.code))
 const LANGUAGE_NAMES = computed(() => ({
   cs: t('baroqueart.dbLang.cs'),
   de: t('baroqueart.dbLang.de'),
@@ -54,7 +56,9 @@ const LANGUAGE_NAMES = computed(() => ({
   pt: t('baroqueart.dbLang.pt'),
 }))
 const searchLanguages = computed(() =>
-  languages.value.filter((code) => code in LANGUAGE_NAMES.value).map((code) => ({ code, name: LANGUAGE_NAMES.value[code] })),
+  languages.value
+    .filter((code) => SITE_LANGUAGES.has(code) && code in LANGUAGE_NAMES.value)
+    .map((code) => ({ code, name: LANGUAGE_NAMES.value[code] })),
 )
 
 const { from: FROM_YEARS, to: TO_YEARS } = centuryPresets()

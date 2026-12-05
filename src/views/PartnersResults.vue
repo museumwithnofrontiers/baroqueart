@@ -18,7 +18,7 @@ const type = computed(() => (route.query.type === 'institution' ? 'institution' 
 const museums = computed(() => type.value === 'museum')
 
 const groups = computed(() =>
-  partnerListGroups(type.value).map((group) => ({
+  partnerListGroups(type.value, locale.value).map((group) => ({
     ...group,
     main: group.main.map((p) => ({ ...p, to: { ...p.to, query: { lang: locale.value } } })),
     associated: group.associated.map((p) => ({ ...p, to: { ...p.to, query: { lang: locale.value } } })),

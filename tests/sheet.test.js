@@ -23,15 +23,13 @@ describe('item sheet spec', () => {
     }
   })
 
-  it("prints the location, the province and the country's name, as legacy's Location line", () => {
-    const countries = (entity) => (entity === 'countries' ? { cze: { name: 'Czech Republic' } } : {})
-    for (const record of [{ ...object, country_id: 'cze' }, { ...monument, country_id: 'cze' }]) {
+  it("prints legacy's Location line as the package composes it (`place_line`)", () => {
+    for (const record of [object, monument]) {
       const value = row(fieldsOf(record), 'location').value
-      expect(value({ record, translations: countries, text: { location: 'Governor’s Palace, Brno', province: 'Moravia.' } }))
+      expect(value({ record, text: { place_line: 'Governor’s Palace, Brno, Moravia, Czech Republic', location: 'ignored' } }))
         .toBe('Governor’s Palace, Brno, Moravia, Czech Republic')
+      expect(value({ record, text: { location: 'Brno' } })).toBe('')
     }
-    const nameless = { ...object, country_id: 'xyz' }
-    expect(row(fieldsOf(nameless), 'location').value({ record: nameless, translations: countries, text: { location: 'Brno' } })).toBe('Brno')
   })
 
   it('puts the dynasty after the dimensions on an object and after the architects on a monument', () => {
@@ -40,13 +38,8 @@ describe('item sheet spec', () => {
     expect(keys(monument).indexOf('dynasty')).toBe(keys(monument).indexOf('architects') + 1)
   })
 
-  it("brackets the artist's life data after the artist", () => {
-    const field = row(fieldsOf(object), 'artists')
-    const text = { artist_birthdate: '1660', artist_birthplace: 'Chemnitz', artist_deathdate: '1736', artist_deathplace: 'Augsburg' }
-    expect(field.value({ record: object, text: { artist: 'Andreas Matthäus', ...text } })).toBe('Andreas Matthäus (1660, Chemnitz-1736, Augsburg)')
-    expect(field.value({ record: object, text: { artist: 'Andreas Matthäus' } })).toBe('Andreas Matthäus')
-    // A language without its own line prints none, whatever another language wrote.
-    expect(field.value({ record: object, text })).toBe('')
+  it("prints the artist line the package composes (artist_line), the page language's own", () => {
+    expect(row(fieldsOf(object), 'artists').value).toBe('artist_line')
   })
 
   it("prints the record's own materials line, and the type under its own heading", () => {
