@@ -1,6 +1,7 @@
 import { languageLabels, mwnfLinks, offeredLanguages, useDataPackage } from '@museumwnf/viewer-core'
 import { mwnfSocialLinks } from '@museumwnf/viewer-layout'
-import { StandaloneShell } from '@museumwnf/viewer-layout/standalone'
+import { StandaloneGlobalDatabaseSearch, StandaloneShell } from '@museumwnf/viewer-layout/standalone'
+import { DATABASE_SCOPE, databaseQuery } from './composables/database.js'
 
 // The chrome is legacy's own pictures, kept in this repository under
 // theme/assets/ (decision D7; theme/assets/SOURCES.md names where each one
@@ -41,12 +42,30 @@ export default {
   // in vite.config.js — this changes if the site ever moves to its own domain.
   site: { origin: 'https://museumwithnofrontiers.github.io/baroqueart' },
 
+  // The legacy host this site replaces: once baroqueart.museumwnf.org points
+  // here, an old address (`/database_item.php?id=object;BAR;…`,
+  // `/pm_partner.php?id=…`, `/exhibitions/BAR/<folder>/`) opens the page it
+  // names, from this site's own fixed list (src/legacyPaths.js, written with
+  // scripts/legacy-paths.mjs; src/legacyAddresses.js, opened in main.js), with
+  // the build's 404 page from vite.config.js. Until then it does nothing.
+  // (Read from its address: a bare `a.b.c` string reads as a text key to the
+  // texts check.)
+  oldAddresses: {
+    legacyHost: new URL('https://baroqueart.museumwnf.org').host,
+    origin: 'https://museumwithnofrontiers.github.io/baroqueart',
+  },
+
   // All pages are website-specific views (below) — no generic entity pages.
   features: {
     entities: [],
   },
 
   languages,
+
+  // The header's link to the global search (viewer-core `globalSearch`), which
+  // starts narrowed to this site's records (`site=baroqueart`), as legacy's
+  // Database did.
+  globalSearch: { site: true },
 
   // viewer-layout's standalone family shell: legacy Discover Baroque Art's
   // chrome (index.php, dbaTemplates/, includes/header_bottom.php), read from
@@ -172,16 +191,20 @@ export default {
       meta: meta('permanent-collection', ['items', 'countries', 'partners']),
     },
     {
+      // The Database: the global search, narrowed to this site's records
+      // (`StandaloneGlobalDatabaseSearch`); a switch opens it to every MWNF site.
       path: '/database',
       name: 'database',
-      component: () => import('./views/DatabaseSearch.vue'),
+      component: StandaloneGlobalDatabaseSearch,
+      props: { scope: DATABASE_SCOPE },
       meta: meta('database'),
     },
     {
+      // The old results page's addresses, kept: the same search on the Database.
       path: '/database/results',
       name: 'database-results',
-      component: () => import('./views/DatabaseResults.vue'),
-      meta: meta('database', ['items', 'countries', 'partners']),
+      redirect: (to) => ({ name: 'database', query: databaseQuery(to.query) }),
+      meta: meta('database'),
     },
     {
       // hcr.php: the item's timeline window the item sheet opens, drawn alone
@@ -308,7 +331,7 @@ export default {
     },
   ],
 
-  // This website has never been published under any other URL shape: its
-  // routes are the canonical ones, so there is nothing to redirect from.
+  // Its routes are the canonical ones; legacy's addresses are a fixed list
+  // of their own (`oldAddresses` above).
   legacyRoutes: [],
 }

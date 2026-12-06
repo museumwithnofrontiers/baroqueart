@@ -358,101 +358,24 @@ describe('website smoke test', () => {
   }, 60000)
 
 
-  // Legacy's database.php (viewer-layout's `StandaloneDatabaseForm`): three
-  // keyword rows in their categories, joined by and/or, the centuries, the
-  // search language, Go; in legacy's words. Go writes the query the results
-  // page reads.
-  it("renders the Database entrance as legacy's database.php", async () => {
-    const { app, host, router } = await mount('#/database?lang=en')
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-db__criteria')).not.toBeNull(), { timeout: 20000 })
-    expect(host.querySelector('.mwnf-standalone-db__criteria').textContent).toBe('Enter your criteria:')
-    expect(host.querySelectorAll('.mwnf-standalone-db__keyword')).toHaveLength(3)
-    expect(host.querySelectorAll('.mwnf-standalone-db__cond')).toHaveLength(2)
-    expect([...host.querySelectorAll('.mwnf-standalone-db__field select')[0].options].map((o) => o.textContent))
-      .toEqual(['Keyword(s)', 'Name', 'Location', 'Provenance', 'Period/Dynasty', 'Patron', 'Architect/Artist/Master', 'Material/Technique', 'Other'])
-    // The asymmetric century presets (database.php): "from" runs to 2001,
-    // "to" only to 2000.
-    const fromOptions = [...host.querySelectorAll('.mwnf-standalone-db__dates select')[0].options].map((o) => o.value)
-    expect(fromOptions).toContain('2001')
-    expect(host.querySelector('.mwnf-standalone-db__go button').textContent).toBe('Go')
-    expect(host.querySelector('.mwnf-standalone-db__options')).toBeNull()
+  // The Database is the global search narrowed to this site (viewer-layout's
+  // `StandaloneGlobalDatabaseSearch`, scope { site: 'baroqueart' }).
+  it('renders the Database as the global search', async () => {
+    const { app, host } = await mount('#/database?lang=en')
+    await vi.waitFor(() => expect(host.querySelector('.mwnf-gdb')).not.toBeNull(), { timeout: 20000 })
+    app.unmount()
+  }, 30000)
 
-    const [first, second] = host.querySelectorAll('.mwnf-standalone-db__keyword')
-    first.value = 'angel'
-    first.dispatchEvent(new Event('input'))
-    second.value = 'Brno'
-    second.dispatchEvent(new Event('input'))
-    const field2 = host.querySelectorAll('.mwnf-standalone-db__field select')[1]
-    field2.value = 'location'
-    field2.dispatchEvent(new Event('change'))
-    await vi.waitFor(() => expect(host.querySelectorAll('.mwnf-standalone-db__language option').length).toBeGreaterThan(1))
-    expect([...host.querySelectorAll('.mwnf-standalone-db__language option')].map((o) => o.textContent))
-      .toEqual(['', 'Czech', 'German', 'English', 'Italian', 'Portuguese'])
-    const language = host.querySelector('.mwnf-standalone-db__language select')
-    language.value = 'cs'
-    language.dispatchEvent(new Event('change'))
-    host.querySelector('form.mwnf-standalone-db').dispatchEvent(new Event('submit', { cancelable: true }))
-    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('database-results'), { timeout: 20000 })
-    expect(router.currentRoute.value.query).toMatchObject({
-      q: 'angel', field: 'keyword', q2: 'Brno', field2: 'location', op2: 'AND', searchlanguage: 'cs',
+  // The old results page's addresses open the same search on the Database.
+  it('sends an old results address to the Database with the same search', async () => {
+    const { app, router } = await mount(
+      '#/database/results?q=angel&field=keyword&q2=Brno&field2=location&op2=AND&from=1600&to=1700&searchlanguage=cs&lang=en',
+    )
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('database'), { timeout: 20000 })
+    expect(router.currentRoute.value.query).toEqual({
+      q: 'angel', in: 'keyword', q2: 'Brno', in2: 'location', op2: 'AND',
+      since: '1600', until: '1700', searchlang: 'cs', lang: 'en',
     })
-    app.unmount()
-  }, 30000)
-
-  it('finds a record by field, and by its country name through the keyword expansion', async () => {
-    // "Adoring Angel" (Hungarian National Gallery) carries no literal
-    // "Hungary" in its own text — only "Hungarian" — so the second row can
-    // only match through `countryExpansion` resolving "Hungary" to `hun`
-    // and finding it in the `keyword` field's own haystack
-    // (`composables/catalogue.js`'s `SEARCH_FIELDS`, decision D3).
-    const { app, host } = await mount('#/database/results?q=Hungary&field=keyword&q2=Adoring+Angel&field2=name&op2=AND')
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-list__cell')).not.toBeNull(), { timeout: 20000 })
-    const rows = host.querySelectorAll('.mwnf-standalone-list__cell')
-    expect(rows.length).toBe(1)
-    expect(rows[0].textContent).toContain('Adoring Angel')
-    app.unmount()
-  }, 20000)
-
-  // Decision D3: the counts are legacy's, every language searched unless one
-  // is chosen. Measured on legacy's database_results.php on 2026-11-02:
-  // "angel" and "altar" also in the monuments' special features, "anděl" in
-  // the Czech texts, "church" in the names.
-  it.each([
-    ['angel', 'keyword', 251],
-    ['altar', 'keyword', 266],
-    ['Brno', 'keyword', 88],
-    ['anděl', 'keyword', 75],
-    ['church', 'name', 156],
-    ['Bernini', 'artist', 14],
-  ])('finds as many records as legacy for %s in %s', async (word, field, count) => {
-    const { app, host } = await mount(`#/database/results?q=${encodeURIComponent(word)}&field=${field}&lang=en`)
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-list__cell')).not.toBeNull(), { timeout: 40000 })
-    expect(host.querySelector('.mwnf-standalone-pcr__heading').textContent).toBe(`Results of your search | ${count}\u00a0records`)
-    app.unmount()
-  }, 60000)
-
-  // Legacy's database_results.php: the "Refine your search" band, the way
-  // back, the heading with the count, the list beside the first record's
-  // preview, twelve a page.
-  it('renders the database results as legacy drew them', async () => {
-    const { app, host } = await mount('#/database/results?q=Brno&field=keyword&lang=en')
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-list__cell')).not.toBeNull(), { timeout: 20000 })
-    expect([...host.querySelectorAll('.mwnf-standalone-refine__label')].map((l) => l.textContent)).toEqual(['Refine your search:', 'in'])
-    expect([...host.querySelectorAll('.mwnf-standalone-refine option')].map((o) => o.textContent)).not.toContain('Other')
-    expect([...host.querySelectorAll('.mwnf-standalone-item__back-link')].map((a) => a.textContent)).toEqual(['Back', 'Database start page'])
-    expect(host.querySelector('.mwnf-standalone-pcr__heading').textContent).toMatch(/^Results of your search \| \d+\u00a0records$/)
-    const cells = host.querySelectorAll('.mwnf-standalone-list__cell')
-    expect(cells.length).toBeLessThanOrEqual(12)
-    const first = cells[0].querySelector('.mwnf-standalone-list__name').textContent
-    expect(host.querySelector('.mwnf-standalone-list__preview strong').textContent).toBe(first.replace(/,$/, ''))
-    app.unmount()
-  }, 30000)
-
-  it('says so when nothing is found, in legacy\'s words', async () => {
-    const { app, host } = await mount('#/database/results?q=zzqqxx&field=keyword&lang=en')
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-standalone-list__empty')).not.toBeNull(), { timeout: 20000 })
-    expect(host.querySelector('.mwnf-standalone-list__empty').textContent).toBe('No result.\nPlease try a search with other criteria.')
-    expect(host.querySelector('.mwnf-standalone-pcr__heading').textContent).toBe('Results of your search | 0\u00a0records')
     app.unmount()
   }, 30000)
 
