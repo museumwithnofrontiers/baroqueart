@@ -15,7 +15,7 @@
     "namespace": "baroqueart"
   },
   "dependencies": {
-    "@museumwnf/baroqueart-data": "^2.0.52",
+    "@museumwnf/baroqueart-data": "^2.0.53",
     "@museumwnf/viewer-core": "^2.35.0",
     "@museumwnf/viewer-i18n": "^7.1.0",
     "@museumwnf/viewer-layout": "^3.97.0",
