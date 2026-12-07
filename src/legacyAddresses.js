@@ -5,7 +5,9 @@
 // from src/legacyPaths.js; a Database search (database_results.php, its
 // keyword/field/cond/date keys) on the Database; the other pages by their
 // script name; a virtual exhibition (exhibitions/BAR/<folder>/…) on its own
-// mini-site, at the address below.
+// mini-site, at the address below: its exhibition pages, introduction,
+// credits and map on the mini-site's own (pass 10, e4b), any other page on
+// its home.
 const PAGES = {
   '/': '/', '/index.php': '/',
   '/database.php': '/database',
@@ -29,6 +31,21 @@ const MINISITES = {
   travelling_and_exotism: 'baroqueart-travelling-and-exotism',
 }
 const MINISITE_ORIGIN = 'https://museumwithnofrontiers.github.io'
+// A mini-site's pages by legacy's script name (viewer-layout's minisiteRoutes).
+const MINISITE_PAGES = { 'introduction.php': '/introduction', 'credits.php': '/credits', 'map.php': '/map' }
+// Legacy's theme and page numbers, 1-based as the mini-site's: a missing or
+// bad one was the first (generic_exhibition.php).
+const ordinal = (value) => (/^\d+$/.test(value ?? '') && Number(value) > 0 ? Number(value) : 1)
+
+/** A page of a mini-site: exhibition.php?theme=N&page=M, introduction.php, credits.php, map.php; its home otherwise. */
+function minisitePage(home, page, params) {
+  if (page === 'exhibition.php') {
+    const theme = ordinal(params.get('theme'))
+    const number = ordinal(params.get('page'))
+    return `${home}#/exhibition/${theme}${number > 1 ? `/${number}` : ''}`
+  }
+  return MINISITE_PAGES[page] ? `${home}#${MINISITE_PAGES[page]}` : home
+}
 
 // database_results.php's keys and the Database's.
 const SEARCH_KEYS = {
@@ -81,8 +98,8 @@ export function legacyRoute(href, paths) {
     const search = query.toString()
     return search ? `/database?${search}` : '/database'
   }
-  const folder = /^\/exhibitions\/bar\/([^/]+)\//.exec(script.replace(/\/?$/, '/'))?.[1]
-  if (folder && MINISITES[folder]) return `${MINISITE_ORIGIN}/${MINISITES[folder]}/`
+  const [, folder, page = ''] = /^\/exhibitions\/bar\/([^/]+)\/([^/]*)/.exec(script.replace(/\/?$/, '/')) ?? []
+  if (folder && MINISITES[folder]) return minisitePage(`${MINISITE_ORIGIN}/${MINISITES[folder]}/`, page, url.searchParams)
   const route = PAGES[script]
   if (!route) return null
   const keep = (KEPT_QUERY[route] ?? []).filter((key) => url.searchParams.has(key))
