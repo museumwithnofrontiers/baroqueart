@@ -37,6 +37,19 @@ describe("legacy baroqueart.museumwnf.org's addresses", () => {
     expect(legacyRoute(`${HOST}/exhibitions/BAR/`, LEGACY_PATHS)).toBe('/exhibitions')
   })
 
+  it("opens a virtual exhibition's deep pages on its mini-site's own (pass 10, e4b)", () => {
+    const site = 'https://museumwithnofrontiers.github.io/baroqueart-devotion/'
+    expect(legacyRoute(`${HOST}/exhibitions/BAR/devotion/exhibition.php?theme=2&page=3`, LEGACY_PATHS)).toBe(`${site}#/exhibition/2/3`)
+    expect(legacyRoute(`${HOST}/exhibitions/BAR/devotion/exhibition.php?theme=4`, LEGACY_PATHS)).toBe(`${site}#/exhibition/4`)
+    expect(legacyRoute(`${HOST}/exhibitions/BAR/devotion/exhibition.php?theme=x&page=0`, LEGACY_PATHS)).toBe(`${site}#/exhibition/1`)
+    expect(legacyRoute(`${HOST}/exhibitions/BAR/Devotion/introduction.php`, LEGACY_PATHS)).toBe(`${site}#/introduction`)
+    expect(legacyRoute(`${HOST}/exhibitions/BAR/devotion/credits.php`, LEGACY_PATHS)).toBe(`${site}#/credits`)
+    expect(legacyRoute(`${HOST}/exhibitions/BAR/devotion/map.php`, LEGACY_PATHS)).toBe(`${site}#/map`)
+    expect(legacyRoute(`${HOST}/exhibitions/BAR/devotion/zoom.php?img=x.jpg`, LEGACY_PATHS)).toBe(site)
+    expect(legacyRoute(`${HOST}/exhibitions/BAR/devotion/`, LEGACY_PATHS)).toBe(site)
+    expect(legacyRoute(`${HOST}/exhibitions/BAR/devotion`, LEGACY_PATHS)).toBe(site)
+  })
+
   it('opens the pages by name, and nothing for an unknown record or page', () => {
     expect(legacyRoute(`${HOST}/pc_entrance.php`, LEGACY_PATHS)).toBe('/permanent-collection')
     expect(legacyRoute(`${HOST}/pm_partner_list.php?type=museum`, LEGACY_PATHS)).toBe('/partners/results?type=museum')
