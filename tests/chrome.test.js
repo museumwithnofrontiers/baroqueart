@@ -96,7 +96,8 @@ describe("legacy's chrome", () => {
     const home = await mountOn('#/', HOME)
     const links = [...home.host.querySelectorAll('.mwnf-sponsors a')]
     expect(links).toHaveLength(8)
-    expect(new Set(links.map((a) => a.getAttribute('href')))).toEqual(new Set(['#/partners']))
+    // A text's link to a page of the site carries the language (viewer-core 5.0.0).
+    expect(new Set(links.map((a) => a.getAttribute('href')))).toEqual(new Set(['#/en/partners']))
     home.app.unmount()
 
     const inner = await mountOn('#/partners', PARTNERS)

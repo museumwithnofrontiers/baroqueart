@@ -26,7 +26,7 @@ function mount(hash = '#/') {
 // ADR 009: a same-site link is `#/<lang>/…`, and names a record by its
 // reference, `<slug>-<short id>`.
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const refHref = (section, id, rest = '') => new RegExp(`#/en/${section}/[a-z0-9-]*-?${id.slice(0, 8)}${escape(rest)}$`)
+const refHref = (section, id, rest = '') => new RegExp(`#/en/${section}/[a-z0-9-]*-?${id.slice(-8)}${escape(rest)}$`)
 
 describe('website smoke test', () => {
   it('mounts against the configured data package', async () => {
@@ -427,8 +427,8 @@ describe('website smoke test', () => {
     const tail = rest === '/theme' ? `/theme/${theme.id}` : rest
     const { app, router } = await mount(`#/exhibitions/${exhibition.id}${tail}`)
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe(name), { timeout: 20000 })
-    const expected = rest === '/theme' ? `/theme/[a-z0-9-]*-?${theme.id.slice(0, 8)}` : rest
-    expect(router.currentRoute.value.path).toMatch(new RegExp(`^/exhibition/[a-z0-9-]*-?${exhibition.id.slice(0, 8)}${expected}$`))
+    const expected = rest === '/theme' ? `/theme/[a-z0-9-]*-?${theme.id.slice(-8)}` : rest
+    expect(router.currentRoute.value.path).toMatch(new RegExp(`^/exhibition/[a-z0-9-]*-?${exhibition.id.slice(-8)}${expected}$`))
     app.unmount()
   }, 30000)
 
