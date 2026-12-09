@@ -27,7 +27,7 @@ describe("legacy baroqueart.museumwnf.org's addresses", () => {
 
   it('carries a Database search over to the Database', () => {
     expect(legacyRoute(`${HOST}/database_results.php?keyword1=angel&field1=keyword&keyword2=Brno&field2=location&cond2=AND&date_from=1600&searchlanguage=cs`, LEGACY_PATHS))
-      .toBe('/database?q=angel&in=keyword&q2=Brno&in2=location&op2=AND&since=1600&searchlang=cs')
+      .toBe('/database?q=angel&in=keyword&q2=Brno&in2=location&op2=AND&from=1600&searchlang=cs')
     expect(legacyRoute(`${HOST}/database_results.php`, LEGACY_PATHS)).toBe('/database')
   })
 
@@ -39,9 +39,9 @@ describe("legacy baroqueart.museumwnf.org's addresses", () => {
 
   it("opens a virtual exhibition's deep pages on its mini-site's own (pass 10, e4b)", () => {
     const site = 'https://museumwithnofrontiers.github.io/baroqueart-devotion/'
-    expect(legacyRoute(`${HOST}/exhibitions/BAR/devotion/exhibition.php?theme=2&page=3`, LEGACY_PATHS)).toBe(`${site}#/exhibition/2/3`)
-    expect(legacyRoute(`${HOST}/exhibitions/BAR/devotion/exhibition.php?theme=4`, LEGACY_PATHS)).toBe(`${site}#/exhibition/4`)
-    expect(legacyRoute(`${HOST}/exhibitions/BAR/devotion/exhibition.php?theme=x&page=0`, LEGACY_PATHS)).toBe(`${site}#/exhibition/1`)
+    expect(legacyRoute(`${HOST}/exhibitions/BAR/devotion/exhibition.php?theme=2&page=3`, LEGACY_PATHS)).toBe(`${site}#/theme/2/3`)
+    expect(legacyRoute(`${HOST}/exhibitions/BAR/devotion/exhibition.php?theme=4`, LEGACY_PATHS)).toBe(`${site}#/theme/4`)
+    expect(legacyRoute(`${HOST}/exhibitions/BAR/devotion/exhibition.php?theme=x&page=0`, LEGACY_PATHS)).toBe(`${site}#/theme/1`)
     expect(legacyRoute(`${HOST}/exhibitions/BAR/Devotion/introduction.php`, LEGACY_PATHS)).toBe(`${site}#/introduction`)
     expect(legacyRoute(`${HOST}/exhibitions/BAR/devotion/credits.php`, LEGACY_PATHS)).toBe(`${site}#/credits`)
     expect(legacyRoute(`${HOST}/exhibitions/BAR/devotion/map.php`, LEGACY_PATHS)).toBe(`${site}#/map`)

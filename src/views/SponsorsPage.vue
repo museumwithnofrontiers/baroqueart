@@ -24,8 +24,8 @@ const logos = assetMap(
 )
 const sponsors = sponsorRows(rows, logos)
 
-const { t, locale } = useI18n()
-const list = (type) => ({ name: 'partners-results', query: { type, lang: locale.value } })
+const { t } = useI18n()
+const list = (type) => ({ name: 'partners-results', query: { type } })
 const back = computed(() => [
   { label: t('core.action.back'), history: true },
   { label: t('partner.list.museums'), to: list('museum') },

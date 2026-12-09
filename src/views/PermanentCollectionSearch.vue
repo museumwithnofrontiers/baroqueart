@@ -23,12 +23,12 @@ const countries = computed(() => [...(options.value.country ?? [])].sort((a, b) 
 const ad = (year) => t('baroqueart.pcr.ad').replace('[DATE]', year)
 
 function open(key, value) {
-  if (value) router.push({ name: 'permanent-collection-results', query: { [key]: String(value), lang: locale.value } })
+  if (value) router.push({ name: 'permanent-collection-results', query: { [key]: String(value) } })
 }
 
 // Legacy's Partners list led to its partner museums.
 function openPartners(value) {
-  if (value === 'partners') router.push({ name: 'partners-results', query: { type: 'museum', lang: locale.value } })
+  if (value === 'partners') router.push({ name: 'partners-results', query: { type: 'museum' } })
 }
 </script>
 
@@ -49,13 +49,13 @@ function openPartners(value) {
         </select>
       </p>
       <p>
-        <select @change="open('begin', $event.target.value)">
+        <select @change="open('from', $event.target.value)">
           <option value="">{{ t('baroqueart.pcr.startDate') }}</option>
           <option v-for="y in QUARTER_CENTURIES" :key="y" :value="y">{{ ad(y) }}</option>
         </select>
       </p>
       <p>
-        <select @change="open('end', $event.target.value)">
+        <select @change="open('to', $event.target.value)">
           <option value="">{{ t('baroqueart.pcr.endDate') }}</option>
           <option v-for="y in QUARTER_CENTURIES" :key="y" :value="y">{{ ad(y) }}</option>
         </select>

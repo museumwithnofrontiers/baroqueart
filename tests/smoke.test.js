@@ -23,6 +23,11 @@ function mount(hash = '#/') {
   return mountSite(config, messages, hash)
 }
 
+// ADR 009: a same-site link is `#/<lang>/…`, and names a record by its
+// reference, `<slug>-<short id>`.
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const refHref = (section, id, rest = '') => new RegExp(`#/en/${section}/[a-z0-9-]*-?${id.slice(0, 8)}${escape(rest)}$`)
+
 describe('website smoke test', () => {
   it('mounts against the configured data package', async () => {
     const { app, host } = await mount()
@@ -109,7 +114,7 @@ describe('website smoke test', () => {
     expect(sourceCredit).not.toBeNull()
     const sourceLink = sourceCredit.querySelector('a')
     expect(sourceLink.textContent.startsWith(config.site.origin)).toBe(true)
-    expect(sourceLink.textContent).toContain(`#/item/${object.id}`)
+    expect(sourceLink.textContent).toMatch(refHref('item', object.id))
 
     // #1727 cleanup: `itemSheetSpec` no longer names a project for the citation
     // (composables/sheet.js), so `RecordView` resolves it from the record's
@@ -191,7 +196,7 @@ describe('website smoke test', () => {
     country.dispatchEvent(new Event('change'))
     host.querySelector('form.mwnf-standalone-tle').dispatchEvent(new Event('submit', { cancelable: true }))
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('timeline-results'), { timeout: 20000 })
-    expect(router.currentRoute.value.query).toMatchObject({ country: 'ita', start: 'none', end: 'none' })
+    expect(router.currentRoute.value.query).toMatchObject({ country: 'ita', from: 'none', to: 'none' })
     app.unmount()
   }, 30000)
 
@@ -206,7 +211,7 @@ describe('website smoke test', () => {
     expect(host.querySelector('.mwnf-standalone-tlr__content span').textContent).toBe('Italy')
     const related = [...host.querySelectorAll('.mwnf-standalone-tlr__related a')]
     expect(related.map((a) => a.textContent)).toEqual(['See Gallery', 'As PDF (including images)', 'As Word (text only)'])
-    expect(related[0].getAttribute('href')).toContain('#/timeline/gallery?country=ita&start=1600&end=1700')
+    expect(related[0].getAttribute('href')).toContain('#/en/timeline/gallery?country=ita&from=1600&to=1700')
     app.unmount()
   }, 30000)
 
@@ -219,7 +224,7 @@ describe('website smoke test', () => {
     const statue = '16a31ba5-4c16-5a18-9197-2cffb96b8f18'
     const sheet = await mount(`#/item/${statue}?lang=en`)
     await vi.waitFor(() => expect(sheet.host.querySelector('.baroqueart-timeline-link a')).not.toBeNull(), { timeout: 20000 })
-    expect(sheet.host.querySelector('.baroqueart-timeline-link a').getAttribute('href')).toContain(`#/item/${statue}/timeline`)
+    expect(sheet.host.querySelector('.baroqueart-timeline-link a').getAttribute('href')).toMatch(refHref('item', statue, '/timeline'))
     sheet.app.unmount()
 
     const { app, host } = await mount(`#/item/${statue}/timeline?lang=en`)
@@ -240,7 +245,7 @@ describe('website smoke test', () => {
       .toBe('Timeline | 1600 A.D. to 1700 A.D. | Italy | Gallery')
     const seeTimeline = host.querySelector('.mwnf-standalone-pcr__related a')
     expect(seeTimeline.textContent.replace(/\s+/g, ' ').trim()).toBe('See Timeline Italy')
-    expect(seeTimeline.getAttribute('href')).toContain('#/timeline/results?country=ita&start=1600&end=1700')
+    expect(seeTimeline.getAttribute('href')).toContain('#/en/timeline/results?country=ita&from=1600&to=1700')
     app.unmount()
   }, 30000)
 
@@ -281,9 +286,9 @@ describe('website smoke test', () => {
     expect(page).toBeTruthy()
 
     const { app, host } = await mount(`#/item/${encodeURIComponent(page.items[0].id)}?lang=en`)
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-on-display a[href*="#/exhibition/"]')).not.toBeNull(), { timeout: 20000 })
-    const link = host.querySelector('.mwnf-on-display a[href*="#/exhibition/"]')
-    expect(link.getAttribute('href')).toMatch(/^https:\/\/museumwithnofrontiers\.github\.io\/baroqueart-[a-z-]+\/#\/exhibition\/\d+\/\d+\?lang=en$/)
+    await vi.waitFor(() => expect(host.querySelector('.mwnf-on-display a[href*="#/en/exhibition/"]')).not.toBeNull(), { timeout: 20000 })
+    const link = host.querySelector('.mwnf-on-display a[href*="#/en/exhibition/"]')
+    expect(link.getAttribute('href')).toMatch(/^https:\/\/museumwithnofrontiers\.github\.io\/baroqueart-[a-z-]+\/#\/en\/exhibition\/\d+\/\d+$/)
     app.unmount()
   }, 30000)
 
@@ -334,7 +339,7 @@ describe('website smoke test', () => {
     expect(host.querySelector('.mwnf-standalone-partner__homepage').textContent.trim()).toBe('Go to the Museum’s homepage')
     const viewItems = host.querySelector('.mwnf-standalone-partner__items')
     expect(viewItems.textContent.trim()).toBe('View Objects')
-    expect(viewItems.getAttribute('href')).toContain(`#/partner/${partnerId}/items`)
+    expect(viewItems.getAttribute('href')).toMatch(refHref('partner', partnerId, '/items'))
     expect(host.querySelector('.mwnf-standalone-partner__map-heading').textContent).toBe('The Partner on Google Maps')
     app.unmount()
   }, 30000)
@@ -374,7 +379,7 @@ describe('website smoke test', () => {
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('database'), { timeout: 20000 })
     expect(router.currentRoute.value.query).toEqual({
       q: 'angel', in: 'keyword', q2: 'Brno', in2: 'location', op2: 'AND',
-      since: '1600', until: '1700', searchlang: 'cs', lang: 'en',
+      from: '1600', to: '1700', searchlang: 'cs',
     })
     app.unmount()
   }, 30000)
@@ -408,10 +413,29 @@ describe('website smoke test', () => {
     expect(config.legacyRoutes).toEqual([])
   })
 
+  // ADR 009: 3.x's exhibition addresses redirect to the new ones, which name
+  // the exhibition (and its theme) by reference.
+  it.each([
+    ['/exhibitions/:id', '', 'exhibition'],
+    ['/exhibitions/:id/introduction', '/introduction', 'exhibition-introduction'],
+    ['/exhibitions/:id/theme/:themeId', '/theme', 'exhibition-theme'],
+  ])('redirects the old address %s', async (_, rest, name) => {
+    const [collections] = await loadEntities(['collections'])
+    const root = collections.find((c) => c.purpose === 'exhibitions-root')
+    const exhibition = collections.find((c) => c.parent_id === root.id && collections.some((t) => t.parent_id === c.id))
+    const theme = collections.find((c) => c.parent_id === exhibition.id)
+    const tail = rest === '/theme' ? `/theme/${theme.id}` : rest
+    const { app, router } = await mount(`#/exhibitions/${exhibition.id}${tail}`)
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe(name), { timeout: 20000 })
+    const expected = rest === '/theme' ? `/theme/[a-z0-9-]*-?${theme.id.slice(0, 8)}` : rest
+    expect(router.currentRoute.value.path).toMatch(new RegExp(`^/exhibition/[a-z0-9-]*-?${exhibition.id.slice(0, 8)}${expected}$`))
+    app.unmount()
+  }, 30000)
+
   it('declares the entities every route reads', () => {
     // A view that renders records against `null` is the failure this prevents:
     // the router loads what a route names before the view is created.
-    for (const route of config.extraViews) {
+    for (const route of config.extraViews.filter((r) => !r.redirect)) {
       expect(Array.isArray(route.meta?.entities), route.name).toBe(true)
     }
     expect(config.extraViews.find((r) => r.name === 'item').meta.entities).toContain('items')

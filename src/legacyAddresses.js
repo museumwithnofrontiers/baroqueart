@@ -8,6 +8,9 @@
 // mini-site, at the address below: its exhibition pages, introduction,
 // credits and map on the mini-site's own (pass 10, e4b), any other page on
 // its home.
+
+import { buildAddress } from '@museumwnf/viewer-core'
+
 const PAGES = {
   '/': '/', '/index.php': '/',
   '/database.php': '/database',
@@ -42,15 +45,15 @@ function minisitePage(home, page, params) {
   if (page === 'exhibition.php') {
     const theme = ordinal(params.get('theme'))
     const number = ordinal(params.get('page'))
-    return `${home}#/exhibition/${theme}${number > 1 ? `/${number}` : ''}`
+    return buildAddress({ base: home, path: `/theme/${theme}${number > 1 ? `/${number}` : ''}`, lang: null })
   }
-  return MINISITE_PAGES[page] ? `${home}#${MINISITE_PAGES[page]}` : home
+  return MINISITE_PAGES[page] ? buildAddress({ base: home, path: MINISITE_PAGES[page], lang: null }) : home
 }
 
 // database_results.php's keys and the Database's.
 const SEARCH_KEYS = {
   keyword1: 'q', field1: 'in', keyword2: 'q2', field2: 'in2', cond2: 'op2',
-  keyword3: 'q3', field3: 'in3', cond3: 'op3', date_from: 'since', date_to: 'until', searchlanguage: 'searchlang',
+  keyword3: 'q3', field3: 'in3', cond3: 'op3', date_from: 'from', date_to: 'to', searchlanguage: 'searchlang',
 }
 
 // Legacy wrote a language as MWNF did; the site offers ISO 639-1. They differ

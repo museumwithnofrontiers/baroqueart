@@ -1,5 +1,5 @@
 import { languageLabels, mwnfLinks, offeredLanguages, useDataPackage } from '@museumwnf/viewer-core'
-import { mwnfSocialLinks } from '@museumwnf/viewer-layout'
+import { DATABASE_QUERY_REFS, mwnfSocialLinks } from '@museumwnf/viewer-layout'
 import { StandaloneGlobalDatabaseSearch, StandaloneShell } from '@museumwnf/viewer-layout/standalone'
 import { DATABASE_SCOPE, databaseQuery } from './composables/database.js'
 
@@ -28,6 +28,18 @@ const languages = offeredLanguages()
 // menu entry); the shell reads it through viewer-core's `useSection()` to
 // mark the active menu entry, rather than deriving it from the path.
 const meta = (section, entities = []) => ({ section, entities })
+
+// ADR 009: the records a route names (`<slug>-<short id>` in the address; the
+// router hands the view the full UUID), and the entity each is found in. A
+// collection is named by its title.
+const ITEM_REF = { id: 'items' }
+const PARTNER_REF = { id: 'partners' }
+const COLLECTION = { entity: 'collections', name: 'title' }
+const EXHIBITION_REFS = { exhibitionId: COLLECTION, themeId: COLLECTION }
+
+// An address ADR 009 renamed: shared and bookmarked, it redirects, with its
+// parameters and query.
+const renamed = (path, name) => ({ path, redirect: (to) => ({ name, params: to.params, query: to.query, hash: to.hash }) })
 
 export default {
   // The dataset package this website renders. Must match the alias in
@@ -199,7 +211,8 @@ export default {
       name: 'database',
       component: StandaloneGlobalDatabaseSearch,
       props: { scope: DATABASE_SCOPE },
-      meta: meta('database'),
+      // Its index filters on the full UUIDs.
+      meta: { ...meta('database'), queryRefs: DATABASE_QUERY_REFS },
     },
     {
       // The old results page's addresses, kept: the same search on the Database.
@@ -215,7 +228,7 @@ export default {
       name: 'item-timeline',
       component: () => import('./views/ItemTimeline.vue'),
       props: (route) => ({ id: decodeURIComponent(route.params.id) }),
-      meta: { ...meta('timeline', ['items', 'timeline_events', 'countries']), bare: true },
+      meta: { ...meta('timeline', ['items', 'timeline_events', 'countries']), bare: true, refs: ITEM_REF },
     },
     {
       path: '/timeline',
@@ -269,7 +282,7 @@ export default {
       name: 'partner',
       component: () => import('./views/PartnerDetail.vue'),
       props: (route) => ({ id: decodeURIComponent(route.params.id) }),
-      meta: meta('partners', ['partners', 'items', 'countries']),
+      meta: { ...meta('partners', ['partners', 'items', 'countries']), refs: PARTNER_REF },
     },
     {
       // Legacy's pm_museum_items.php / pm_institution_items.php: a partner's
@@ -278,7 +291,7 @@ export default {
       name: 'partner-items',
       component: () => import('./views/PartnerItems.vue'),
       props: (route) => ({ id: decodeURIComponent(route.params.id) }),
-      meta: meta('partners', ['partners', 'items', 'countries']),
+      meta: { ...meta('partners', ['partners', 'items', 'countries']), refs: PARTNER_REF },
     },
     {
       // Legacy's own credits page (mwnf_credit.php), which no menu entry
@@ -299,25 +312,25 @@ export default {
     // Each exhibition is a website of its own now (the package's `url`): the
     // addresses this site gave its pages lead there.
     {
-      path: '/exhibitions/:exhibitionId',
+      path: '/exhibition/:exhibitionId',
       name: 'exhibition',
       component: () => import('./views/ExhibitionMoved.vue'),
       props: true,
-      meta: meta('exhibitions', ['collections']),
+      meta: { ...meta('exhibitions', ['collections']), refs: EXHIBITION_REFS },
     },
     {
-      path: '/exhibitions/:exhibitionId/introduction',
+      path: '/exhibition/:exhibitionId/introduction',
       name: 'exhibition-introduction',
       component: () => import('./views/ExhibitionMoved.vue'),
       props: true,
-      meta: meta('exhibitions', ['collections']),
+      meta: { ...meta('exhibitions', ['collections']), refs: EXHIBITION_REFS },
     },
     {
-      path: '/exhibitions/:exhibitionId/theme/:themeId',
+      path: '/exhibition/:exhibitionId/theme/:themeId',
       name: 'exhibition-theme',
       component: () => import('./views/ExhibitionMoved.vue'),
       props: true,
-      meta: meta('exhibitions', ['collections']),
+      meta: { ...meta('exhibitions', ['collections']), refs: EXHIBITION_REFS },
     },
     {
       path: '/item/:id',
@@ -329,8 +342,12 @@ export default {
       // full-text lookup is the Database entry, so that is the section it
       // carries (matching carpets' item route, itself under 'database').
       // 'timeline_events' decides whether the sheet offers the item's timeline.
-      meta: meta('database', ['items', 'collections', 'partners', 'countries', 'glossary', 'timeline_events']),
+      meta: { ...meta('database', ['items', 'collections', 'partners', 'countries', 'glossary', 'timeline_events']), refs: ITEM_REF },
     },
+    // 3.x's exhibition addresses.
+    renamed('/exhibitions/:exhibitionId', 'exhibition'),
+    renamed('/exhibitions/:exhibitionId/introduction', 'exhibition-introduction'),
+    renamed('/exhibitions/:exhibitionId/theme/:themeId', 'exhibition-theme'),
   ],
 
   // Its routes are the canonical ones; legacy's addresses are a fixed list
