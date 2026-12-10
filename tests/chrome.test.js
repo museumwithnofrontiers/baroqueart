@@ -96,7 +96,8 @@ describe("legacy's chrome", () => {
     const home = await mountOn('#/', HOME)
     const links = [...home.host.querySelectorAll('.mwnf-sponsors a')]
     expect(links).toHaveLength(8)
-    expect(new Set(links.map((a) => a.getAttribute('href')))).toEqual(new Set(['#/partners']))
+    // A text's link to a page of the site carries the language (viewer-core 5.0.0).
+    expect(new Set(links.map((a) => a.getAttribute('href')))).toEqual(new Set(['#/en/partners']))
     home.app.unmount()
 
     const inner = await mountOn('#/partners', PARTNERS)
@@ -110,9 +111,9 @@ describe("legacy's chrome", () => {
     expect(host.querySelector('.mwnf-standalone-pe__about').textContent.trim()).toBe(ownTexts['baroqueart.partner.aboutLink'])
     const links = [...host.querySelectorAll('.mwnf-standalone-pe__links a')]
     expect(links.map((a) => [a.getAttribute('href'), a.textContent])).toEqual([
-      ['#/partners/results?type=museum', ownTexts['baroqueart.partner.museums']],
-      ['#/partners/results?type=institution', ownTexts['baroqueart.partner.others']],
-      ['#/sponsors', ownTexts['baroqueart.partner.sponsors']],
+      ['#/en/partners/results?type=museum', ownTexts['baroqueart.partner.museums']],
+      ['#/en/partners/results?type=institution', ownTexts['baroqueart.partner.others']],
+      ['#/en/sponsors', ownTexts['baroqueart.partner.sponsors']],
       ['https://www.museumwnf.org/about/credits', ownTexts['core.footer.credits']],
     ])
     app.unmount()
@@ -130,7 +131,7 @@ describe("legacy's chrome", () => {
     const page = 'https://baroqueart.site.test/'
     expect(logos.every((src) => src && new URL(src, page).origin === new URL(page).origin)).toBe(true)
     const hrefs = [...host.querySelectorAll('.mwnf-standalone-sp__back a')].map((a) => a.getAttribute('href'))
-    expect(hrefs).toEqual(['#/partners/results?type=museum&lang=en', '#/partners/results?type=institution&lang=en'])
+    expect(hrefs).toEqual(['#/en/partners/results?type=museum', '#/en/partners/results?type=institution'])
     app.unmount()
   }, 60000)
 

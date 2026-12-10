@@ -1,6 +1,5 @@
 <script setup>
 import { computed } from 'vue'
-import { useI18n } from '@museumwnf/viewer-core'
 import { StandalonePartnerPage } from '@museumwnf/viewer-layout/standalone'
 import { useData } from '../composables/data.js'
 import { listsAbout, partnerItemsLink, partnerProfileView } from '../composables/partner.js'
@@ -13,7 +12,6 @@ import { listsAbout, partnerItemsLink, partnerProfileView } from '../composables
 
 const props = defineProps({ id: { type: String, required: true } })
 
-const { locale } = useI18n()
 const { partnerById } = useData()
 
 // Legacy's band offered the languages whose text has a description
@@ -21,12 +19,12 @@ const { partnerById } = useData()
 // (`profile_languages`).
 const described = (record, code) => (record.profile_languages ?? []).includes(code)
 
-const list = (type) => ({ name: 'partners-results', query: { type, lang: locale.value } })
+const list = (type) => ({ name: 'partners-results', query: { type } })
 const back = () => [
   { label: 'baroqueart.pcr.back', history: true },
   { label: 'baroqueart.pmi.partnerMuseums', to: list('museum') },
   { label: 'baroqueart.pmi.otherPartners', to: list('institution') },
-  { label: 'baroqueart.partner.sponsors', to: { name: 'sponsors', query: { lang: locale.value } } },
+  { label: 'baroqueart.partner.sponsors', to: { name: 'sponsors' } },
 ]
 
 // Legacy named the homepage after the partner's type.

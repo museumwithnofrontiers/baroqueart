@@ -8,7 +8,7 @@ const KEYS = {
   q: 'q', field: 'in',
   q2: 'q2', field2: 'in2', op2: 'op2',
   q3: 'q3', field3: 'in3', op3: 'op3',
-  from: 'since', to: 'until',
+  from: 'from', to: 'to',
   searchlanguage: 'searchlang',
   lang: 'lang',
 }

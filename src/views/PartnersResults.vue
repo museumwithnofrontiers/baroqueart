@@ -20,18 +20,18 @@ const museums = computed(() => type.value === 'museum')
 const groups = computed(() =>
   partnerListGroups(type.value, locale.value).map((group) => ({
     ...group,
-    main: group.main.map((p) => ({ ...p, to: { ...p.to, query: { lang: locale.value } } })),
-    associated: group.associated.map((p) => ({ ...p, to: { ...p.to, query: { lang: locale.value } } })),
+    main: group.main.map((p) => ({ ...p, to: { ...p.to } })),
+    associated: group.associated.map((p) => ({ ...p, to: { ...p.to } })),
   })),
 )
 
-const list = (other) => ({ name: 'partners-results', query: { type: other, lang: locale.value } })
+const list = (other) => ({ name: 'partners-results', query: { type: other } })
 const back = computed(() => [
   { label: t('baroqueart.pcr.back'), history: true },
   museums.value
     ? { label: t('baroqueart.pmi.otherPartners'), to: list('institution') }
     : { label: t('baroqueart.pmi.partnerMuseums'), to: list('museum') },
-  { label: t('baroqueart.partner.sponsors'), to: { name: 'sponsors', query: { lang: locale.value } } },
+  { label: t('baroqueart.partner.sponsors'), to: { name: 'sponsors' } },
 ])
 const heads = computed(() =>
   museums.value

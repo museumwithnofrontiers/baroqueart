@@ -48,10 +48,10 @@ export const QUARTER_CENTURIES = Array.from(
 )
 
 export function dateWindow(filters) {
-  if (!filters.begin && !filters.end) return null
+  if (!filters.from && !filters.to) return null
   return {
-    begin: filters.begin || String(QUARTER_CENTURIES[0]),
-    end: filters.end || String(QUARTER_CENTURIES[QUARTER_CENTURIES.length - 1]),
+    begin: filters.from || String(QUARTER_CENTURIES[0]),
+    end: filters.to || String(QUARTER_CENTURIES[QUARTER_CENTURIES.length - 1]),
   }
 }
 
@@ -108,7 +108,7 @@ export function galleryTile(item, context) {
 
 export const permanentCollectionResultsSpec = {
   entity: 'items',
-  keys: ['country', 'province', 'partner', 'begin', 'end'],
+  keys: ['country', 'province', 'partner', 'from', 'to'],
   facets: FACETS,
   facetScope: 'all',
   narrow: (list, filters) => {
