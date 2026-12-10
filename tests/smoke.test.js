@@ -286,9 +286,9 @@ describe('website smoke test', () => {
     expect(page).toBeTruthy()
 
     const { app, host } = await mount(`#/item/${encodeURIComponent(page.items[0].id)}?lang=en`)
-    await vi.waitFor(() => expect(host.querySelector('.mwnf-on-display a[href*="#/en/exhibition/"]')).not.toBeNull(), { timeout: 20000 })
-    const link = host.querySelector('.mwnf-on-display a[href*="#/en/exhibition/"]')
-    expect(link.getAttribute('href')).toMatch(/^https:\/\/museumwithnofrontiers\.github\.io\/baroqueart-[a-z-]+\/#\/en\/exhibition\/\d+\/\d+$/)
+    await vi.waitFor(() => expect(host.querySelector('.mwnf-on-display a[href*="#/en/theme/"]')).not.toBeNull(), { timeout: 20000 })
+    const link = host.querySelector('.mwnf-on-display a[href*="#/en/theme/"]')
+    expect(link.getAttribute('href')).toMatch(/^https:\/\/museumwithnofrontiers\.github\.io\/baroqueart-[a-z-]+\/#\/en\/theme\/\d+\/\d+$/)
     app.unmount()
   }, 30000)
 
