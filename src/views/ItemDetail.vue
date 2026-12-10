@@ -1,5 +1,5 @@
 <script setup>
-import { useI18n } from '@museumwnf/viewer-core'
+import { siteLink, useI18n } from '@museumwnf/viewer-core'
 import { useRouter } from 'vue-router'
 import { OnDisplayIn, PartnerPanel, RelatedMedia, SpecialFeatures } from '@museumwnf/viewer-layout/content'
 import { StandaloneItemSheet } from '@museumwnf/viewer-layout/standalone'
@@ -138,7 +138,7 @@ const hasContact = (contact) => Boolean(contact?.address || contact?.phone || co
 
     <template #sidebar="{ record, language, dir }">
       <p v-if="record.has_timeline" class="baroqueart-timeline-link">
-        <a :href="timelineHref(record)" :title="$t('baroqueart.item.timelineTooltip')" @click.prevent="openTimeline(record)">{{ $t('baroqueart.item.timeline') }}</a>
+        <a :href="siteLink(timelineHref(record))" :title="$t('baroqueart.item.timelineTooltip')" @click.prevent="openTimeline(record)">{{ $t('baroqueart.item.timeline') }}</a>
       </p>
       <RelatedMedia :media="record.media ?? []" :language="language" heading="baroqueart.item.relatedVideos" :dir="dir" />
       <div v-if="onDisplayInGroups(record)[0].links.length || thgGalleryGroups(record)[0].links.length" class="baroqueart-on-display">
